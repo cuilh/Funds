@@ -130,6 +130,22 @@ struct SpendingTests {
         #expect(engine.spentByCategory(on: day).map(\.name) == ["Coffee", "Lunch"])
     }
 
+    @Test func breakdownMergesDuplicateNamesAcrossCategoryIDsAndWhitespace() throws {
+        let fixture = try BudgetFixture()
+        fixture.officeLunch.iconName = "fork.knife"
+        let day = fixture.date(2026, 6, 2)
+        fixture.spend(6, on: day, to: fixture.officeLunch)
+        fixture.spend(4, on: day, to: fixture.homeLunch)
+        fixture.spend(2.5, on: day, category: "Lunch ")
+        let engine = try fixture.engine()
+        let month = engine.monthInterval(containing: day)
+        let breakdown = engine.spentByCategory(in: month, scope: .day)
+        #expect(breakdown.count == 1)
+        #expect(breakdown.first?.name == "Lunch")
+        #expect(breakdown.first?.amount == 12.5)
+        #expect(breakdown.first?.iconName == "fork.knife")
+    }
+
     @Test func recentAmountsAreDistinctAndNewestFirst() throws {
         let fixture = try BudgetFixture()
         let day = fixture.date(2026, 6, 2)
@@ -147,49 +163,14 @@ struct SpendingTests {
 
 @MainActor
 struct CarryoverTests {
-    @Test func leaveAsIsKeepsEachDayIndependent() throws {
+    @Test func leaveAsIsKeepsEachDayAndMonthIndependent() throws {
         let fixture = try BudgetFixture()
         fixture.spend(1, on: fixture.date(2026, 6, 1))
+        fixture.spend(10, on: fixture.date(2026, 5, 10))
         let engine = try fixture.engine()
         #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 2)) == 15)
-    }
-
-    @Test func nextDayCarriesLeftoverForward() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextDay
-        fixture.spend(10, on: fixture.date(2026, 6, 1))
-        fixture.spend(20, on: fixture.date(2026, 6, 2))
-        let engine = try fixture.engine()
-        #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 1)) == 15)
-        #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 2)) == 20)
-        #expect(engine.remaining(for: fixture.date(2026, 6, 2)) == 0)
-        #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 3)) == 15)
-    }
-
-    @Test func nextDayCarriesOverspendForward() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextDay
-        fixture.spend(25, on: fixture.date(2026, 6, 1))
-        let engine = try fixture.engine()
-        #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 2)) == 5)
-    }
-
-    @Test func nextDayIgnoresWeekAndMonthScopedSpending() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextDay
-        fixture.spend(50, on: fixture.date(2026, 6, 1), category: "Weekly", scope: .week)
-        fixture.spend(50, on: fixture.date(2026, 6, 1), category: "Monthly", scope: .month)
-        let engine = try fixture.engine()
-        #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 2)) == 30)
-    }
-
-    @Test func nextDayResetsAtWeekBoundary() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextDay
-        fixture.spend(0.5, on: fixture.date(2026, 6, 6))
-        let engine = try fixture.engine()
-        #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 7)) > 20)
-        #expect(engine.effectiveBudget(for: fixture.date(2026, 6, 8)) == 15)
+        #expect(engine.monthBudget(containing: fixture.date(2026, 6, 1)) == 35)
+        #expect(engine.monthCarryover(for: fixture.date(2026, 6, 1)) == 0)
     }
 
     @Test func weekBudgetSumsDaysAndWeeklyExtra() throws {
@@ -197,36 +178,6 @@ struct CarryoverTests {
         fixture.settings.weeklyOverallBudget = 30
         let engine = try fixture.engine()
         #expect(engine.weekBudget(containing: fixture.date(2026, 6, 3)) == 145)
-    }
-
-    @Test func nextWeekCarriesLastWeeksLeftover() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextWeek
-        fixture.spend(100, on: fixture.date(2026, 6, 2))
-        let engine = try fixture.engine()
-        let next = fixture.date(2026, 6, 10)
-        #expect(engine.weekBudget(containing: next) == 130)
-        #expect(engine.weekBudget(containing: next, includeCarry: false) == 115)
-    }
-
-    @Test func nextWeekCarriesLastWeeksOverspend() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextWeek
-        fixture.settings.weeklyOverallBudget = 10
-        fixture.spend(120, on: fixture.date(2026, 6, 2))
-        fixture.spend(20, on: fixture.date(2026, 6, 3), category: "Weekly", scope: .week)
-        let engine = try fixture.engine()
-        #expect(engine.weekBudget(containing: fixture.date(2026, 6, 10)) == 110)
-    }
-
-    @Test func monthScopedSpendingDoesNotEatIntoNextWeek() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextWeek
-        fixture.settings.monthlyOverallBudget = 200
-        fixture.spend(100, on: fixture.date(2026, 6, 2))
-        fixture.spend(150, on: fixture.date(2026, 6, 3), category: "Monthly", scope: .month)
-        let engine = try fixture.engine()
-        #expect(engine.weekBudget(containing: fixture.date(2026, 6, 10)) == 130)
     }
 
     @Test func weekSpentLeavesOutMonthScope() throws {
@@ -242,53 +193,94 @@ struct CarryoverTests {
         #expect(engine.spent(in: week) == 70)
     }
 
-    @Test func nextWeekReachesBackExactlyOneWeek() throws {
+    @Test func nextMonthCarriesLastMonthsLeftover() throws {
         let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextWeek
-        fixture.spend(15, on: fixture.date(2026, 6, 1))
-        fixture.spend(115, on: fixture.date(2026, 6, 8))
+        fixture.settings.carryover = .nextMonth
+        fixture.settings.monthlyOverallBudget = 65
+        fixture.spend(70, on: fixture.date(2026, 5, 10))
         let engine = try fixture.engine()
-        #expect(engine.weekBudget(containing: fixture.date(2026, 6, 15)) == 115)
+        let june = fixture.date(2026, 6, 15)
+        #expect(engine.monthBaseBudget(containing: june) == 100)
+        #expect(engine.monthBudget(containing: june) == 130)
+        #expect(engine.monthBudget(containing: june, includeCarry: false) == 100)
+        #expect(engine.monthCarryover(for: june) == 30)
     }
 
-    @Test func nextWeekLooksAtThePreviousCalendarWeek() throws {
+    @Test func nextMonthCarriesLastMonthsOverspend() throws {
         let fixture = try BudgetFixture()
-        fixture.settings.carryover = .nextWeek
-        fixture.spend(15, on: fixture.date(2026, 6, 7))
-        fixture.spend(15, on: fixture.date(2026, 6, 8))
+        fixture.settings.carryover = .nextMonth
+        fixture.settings.monthlyOverallBudget = 65
+        fixture.spend(90, on: fixture.date(2026, 5, 10))
+        fixture.spend(30, on: fixture.date(2026, 5, 15), category: "Monthly", scope: .month)
         let engine = try fixture.engine()
-        #expect(engine.weekBudget(containing: fixture.date(2026, 6, 14)) == 215)
+        let june = fixture.date(2026, 6, 15)
+        #expect(engine.monthBudget(containing: june) == 80)
+        #expect(engine.monthBudget(containing: june, includeCarry: false) == 100)
+        #expect(engine.monthCarryover(for: june) == -20)
+    }
+
+    @Test func nextMonthReachesBackExactlyOneMonth() throws {
+        let fixture = try BudgetFixture()
+        fixture.settings.carryover = .nextMonth
+        fixture.settings.monthlyOverallBudget = 65
+        fixture.spend(10, on: fixture.date(2026, 4, 10))
+        fixture.spend(100, on: fixture.date(2026, 5, 10))
+        let engine = try fixture.engine()
+        let june = fixture.date(2026, 6, 15)
+        #expect(engine.monthBudget(containing: june) == 100)
+        #expect(engine.monthCarryover(for: june) == 0)
+    }
+
+    @Test func legacyCarryoverRawValuesMapCleanly() throws {
+        let fixture = try BudgetFixture()
+        fixture.settings.carryoverRaw = "nextWeek"
+        #expect(fixture.settings.carryover == .nextMonth)
+        fixture.settings.carryoverRaw = "nextDay"
+        #expect(fixture.settings.carryover == .leaveAsIs)
     }
 }
 
 @MainActor
 struct MonthBudgetTests {
-    @Test func monthBudgetAddsExtras() throws {
+    @Test func monthBudgetAddsMonthlyExtra() throws {
         let fixture = try BudgetFixture()
         let engine = try fixture.engine()
-        #expect(engine.monthBudget(containing: fixture.date(2026, 6, 15)) == 490)
+        #expect(engine.monthBudget(containing: fixture.date(2026, 6, 15)) == 35)
 
         fixture.settings.weeklyOverallBudget = 10
         fixture.settings.monthlyOverallBudget = 50
         let withExtras = try fixture.engine()
-        #expect(withExtras.monthBudget(containing: fixture.date(2026, 6, 15)) == 590)
+        #expect(withExtras.monthBudget(containing: fixture.date(2026, 6, 15)) == 85)
     }
 
-    @Test func monthBudgetFollowsOverrides() throws {
+    @Test func monthBudgetToDateEqualsMonthBudget() throws {
         let fixture = try BudgetFixture()
-        fixture.override(fixture.date(2026, 6, 2), with: fixture.home)
-        fixture.override(fixture.date(2026, 6, 6), with: fixture.office)
-        let engine = try fixture.engine()
-        #expect(engine.monthBudget(containing: fixture.date(2026, 6, 1)) == 478)
-    }
-
-    @Test func monthBudgetToDateCountsElapsedDaysAndWeekStarts() throws {
-        let fixture = try BudgetFixture()
-        fixture.settings.weeklyOverallBudget = 10
         fixture.settings.monthlyOverallBudget = 50
         let engine = try fixture.engine()
         let budget = engine.monthBudgetToDate(containing: fixture.date(2026, 6, 1), asOf: fixture.date(2026, 6, 9, hour: 18))
-        #expect(budget == 215)
+        #expect(budget == 85)
+    }
+
+    @Test func monthlyCategoriesPreferHigherBudgetAcrossTemplates() throws {
+        let fixture = try BudgetFixture()
+        let imported = BudgetTemplate(name: "Imported", iconName: "wallet.bifold.fill")
+        imported.createdAt = fixture.off.createdAt.addingTimeInterval(60)
+        fixture.context.insert(imported)
+        let lunch = fixture.addCategory("Lunch", amount: 0, to: imported)
+        lunch.monthlyBudget = 300
+        let engine = try fixture.engine()
+        let resolvedLunch = try #require(engine.monthlyCategories.first { $0.name == "Lunch" })
+        #expect(engine.monthlyCategoryBudget(for: resolvedLunch) == 300)
+        #expect(engine.monthlyCategoriesBudgetTotal == 325)
+    }
+
+    @Test func yearBudgetSumsTwelveMonthsBaseBudget() throws {
+        let fixture = try BudgetFixture()
+        fixture.settings.carryover = .nextMonth
+        fixture.settings.monthlyOverallBudget = 65
+        fixture.spend(70, on: fixture.date(2025, 12, 10))
+        let engine = try fixture.engine()
+        #expect(engine.yearBudget(containing: fixture.date(2026, 6, 1)) == 1200)
     }
 
     @Test func monthSpendingIncludesEveryScope() throws {
@@ -312,5 +304,131 @@ struct MonthBudgetTests {
         let engine = try fixture.engine()
         #expect(engine.weeklyExtraSpent(in: engine.monthInterval(containing: fixture.date(2026, 6, 1))) == 16)
         #expect(engine.weeklyExtraSpent(in: engine.monthInterval(containing: fixture.date(2026, 7, 1))) == 3)
+    }
+
+    @Test func categoryBudgetComparisonsComputeMonthlyAnnualAndUnbudgetedRows() throws {
+        let fixture = try BudgetFixture()
+        fixture.officeLunch.iconName = "fork.knife"
+        let day = fixture.date(2026, 6, 2)
+        fixture.spend(6, on: day, to: fixture.officeLunch)
+        fixture.spend(4, on: day, to: fixture.homeLunch)
+        fixture.spend(7, on: day, category: "Snacks")
+        fixture.spend(50, on: day, category: "Monthly", scope: .month)
+        let engine = try fixture.engine()
+
+        let monthlyRows = engine.categoryBudgetComparisons(in: engine.monthInterval(containing: day), months: 1)
+        #expect(monthlyRows.map(\.name) == ["Lunch", "Coffee", "Fun", "Snacks"])
+        let lunch = try #require(monthlyRows.first { $0.name == "Lunch" })
+        #expect(lunch.budget == 10)
+        #expect(lunch.spent == 10)
+        #expect(lunch.iconName == "fork.knife")
+        let snacks = try #require(monthlyRows.first { $0.name == "Snacks" })
+        #expect(snacks.id == "unbudgeted:Snacks")
+        #expect(snacks.budget == 0)
+        #expect(snacks.spent == 7)
+        #expect(snacks.iconName == "tag.fill")
+        #expect(!monthlyRows.contains { $0.name == "Monthly" })
+
+        let annualRows = engine.categoryBudgetComparisons(in: engine.yearInterval(containing: day), months: 12)
+        let annualLunch = try #require(annualRows.first { $0.name == "Lunch" })
+        #expect(annualLunch.budget == 120)
+        #expect(annualLunch.spent == 10)
+        let annualFun = try #require(annualRows.first { $0.name == "Fun" })
+        #expect(annualFun.budget == 240)
+        #expect(annualFun.spent == 0)
+    }
+
+    @Test func categoryBudgetComparisonsFilterZeroBudgetZeroSpendWhenActiveRowsExist() throws {
+        let fixture = try BudgetFixture()
+        fixture.officeLunch.amount = 0
+        fixture.officeCoffee.amount = 0
+        fixture.homeLunch.amount = 0
+        fixture.offFun.amount = 0
+        let emptyEngine = try fixture.engine()
+        let month = emptyEngine.monthInterval(containing: fixture.date(2026, 6, 1))
+        #expect(emptyEngine.categoryBudgetComparisons(in: month, months: 1).count == 3)
+
+        let imported = BudgetTemplate(name: "Imported", iconName: "wallet.bifold.fill")
+        fixture.context.insert(imported)
+        let groceries = fixture.addCategory("Groceries", amount: 0, to: imported)
+        groceries.monthlyBudget = 300
+        fixture.spend(25, on: fixture.date(2026, 6, 5), category: "Dining")
+        let activeEngine = try fixture.engine()
+
+        let rows = activeEngine.categoryBudgetComparisons(in: month, months: 1)
+        #expect(rows.map(\.name) == ["Groceries", "Dining"])
+        #expect(rows.first { $0.name == "Groceries" }?.budget == 300)
+        #expect(rows.first { $0.name == "Dining" }?.spent == 25)
+    }
+
+    @Test func entriesForCategoryMatchesBudgetedAndUnbudgetedRows() throws {
+        let fixture = try BudgetFixture()
+        let june1 = fixture.date(2026, 6, 1)
+        let june2 = fixture.date(2026, 6, 2)
+        let june3 = fixture.date(2026, 6, 3)
+        let may31 = fixture.date(2026, 5, 31)
+
+        let olderLunch = fixture.spend(4, on: june1, to: fixture.officeLunch)
+        olderLunch.timestamp = fixture.date(2026, 6, 1, hour: 12)
+        let middleLunch = fixture.spend(6, on: june2, to: fixture.homeLunch)
+        middleLunch.timestamp = fixture.date(2026, 6, 2, hour: 13)
+        let newestLunch = fixture.spend(3, on: june3, category: "Lunch ", at: fixture.date(2026, 6, 3, hour: 14))
+        fixture.spend(20, on: june2, category: "Lunch", scope: .week)
+        fixture.spend(50, on: june2, category: "Lunch", scope: .month)
+        fixture.spend(9, on: may31, to: fixture.officeLunch)
+
+        let olderSnack = fixture.spend(5, on: june1, category: "Snacks", at: fixture.date(2026, 6, 1, hour: 15))
+        let newerSnack = fixture.spend(7, on: june3, category: "Snacks ", at: fixture.date(2026, 6, 3, hour: 16))
+        fixture.spend(12, on: june2, category: "Coffee")
+
+        let engine = try fixture.engine()
+        let month = engine.monthInterval(containing: june2)
+
+        let lunchEntries = engine.entries(in: month, forCategoryNamed: "Lunch", categoryID: fixture.officeLunch.uuid)
+        #expect(lunchEntries.map(\.amount) == [3, 6, 4])
+        #expect(lunchEntries.map(\.timestamp) == [newestLunch.timestamp, middleLunch.timestamp, olderLunch.timestamp])
+
+        let snackEntries = engine.entries(in: month, forCategoryNamed: "Snacks", categoryID: "unbudgeted:Snacks")
+        #expect(snackEntries.map(\.amount) == [7, 5])
+        #expect(snackEntries.map(\.timestamp) == [newerSnack.timestamp, olderSnack.timestamp])
+    }
+
+    @Test func yearBudgetToDateSumsStartedMonthsWithoutCarryover() throws {
+        let fixture = try BudgetFixture()
+        fixture.settings.carryover = .nextMonth
+        fixture.settings.monthlyOverallBudget = 65
+        fixture.spend(70, on: fixture.date(2025, 12, 10))
+        let engine = try fixture.engine()
+        let yearDate = fixture.date(2026, 1, 1)
+
+        #expect(engine.yearBudgetToDate(containing: yearDate, asOf: fixture.date(2025, 12, 31)) == 0)
+        #expect(engine.yearBudgetToDate(containing: yearDate, asOf: fixture.date(2026, 1, 1)) == 100)
+        #expect(engine.yearBudgetToDate(containing: yearDate, asOf: fixture.date(2026, 6, 15)) == 600)
+        #expect(engine.yearBudgetToDate(containing: yearDate, asOf: fixture.date(2026, 12, 31)) == engine.yearBudget(containing: yearDate))
+        #expect(engine.yearBudget(containing: yearDate) == 1200)
+    }
+}
+
+struct CurrencyFormattingTests {
+    @Test func formatsLargeAmountsWithKSuffix() {
+        let zhCN = Locale(identifier: "zh_CN")
+        let enUS = Locale(identifier: "en_US")
+        #expect(Decimal(180000).currencyString(code: "CNY", locale: zhCN) == "¥180k")
+        #expect(Decimal(180000).currencyString(code: "USD", locale: enUS) == "$180k")
+        #expect(Decimal(string: "137442.36")!.currencyString(code: "CNY", locale: zhCN) == "¥137.44k")
+        #expect(Decimal(1500).currencyString(code: "CNY", locale: zhCN) == "¥1.5k")
+        #expect(Decimal(1000).currencyString(code: "CNY", locale: zhCN) == "¥1k")
+        #expect(Decimal(49955).currencyString(code: "USD", locale: enUS) == "$49.96k")
+        #expect(Decimal(6500).currencyString(code: "USD", locale: enUS) == "$6.5k")
+        #expect(Decimal(-4884).currencyString(code: "CNY", locale: zhCN) == "-¥4.88k")
+    }
+
+    @Test func formatsAmountsBelowOneThousandWithoutTrailingZeros() {
+        let zhCN = Locale(identifier: "zh_CN")
+        #expect(Decimal(30).currencyString(code: "CNY", locale: zhCN) == "¥30")
+        #expect(Decimal(0).currencyString(code: "CNY", locale: zhCN) == "¥0")
+        #expect(Decimal(string: "29.55")!.currencyString(code: "CNY", locale: zhCN) == "¥29.55")
+        #expect(Decimal(string: "19.90")!.currencyString(code: "CNY", locale: zhCN) == "¥19.9")
+        #expect(Decimal(string: "999.999")!.currencyString(code: "CNY", locale: zhCN) == "¥1k")
     }
 }

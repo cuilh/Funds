@@ -6,6 +6,14 @@ struct CategorySpend {
     let amount: Decimal
 }
 
+struct CategoryBudgetProgress: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let iconName: String
+    let spent: Decimal
+    let budget: Decimal
+}
+
 struct BudgetEngine {
     var templates: [BudgetTemplate]
     var overrides: [DayOverride]
@@ -81,8 +89,10 @@ struct BudgetEngine {
             templateTotals[ObjectIdentifier(template)] = categories.reduce(0) { $0 + $1.amount }
             categoryIDsByTemplate[ObjectIdentifier(template)] = Set(categories.map(\.uuid).filter { !$0.isEmpty })
             for category in categories {
-                if iconsByCategoryName[category.name] == nil {
-                    iconsByCategoryName[category.name] = category.iconName
+                let normalized = Self.normalizedCategoryName(category.name)
+                if !normalized.isEmpty,
+                   iconsByCategoryName[normalized] == nil || (iconsByCategoryName[normalized] == "tag.fill" && category.iconName != "tag.fill") {
+                    iconsByCategoryName[normalized] = category.iconName
                 }
                 if !category.uuid.isEmpty, categoriesByUUID[category.uuid] == nil {
                     categoriesByUUID[category.uuid] = category
@@ -99,21 +109,33 @@ struct BudgetEngine {
     var carryover: CarryoverBehavior { settings?.carryover ?? .leaveAsIs }
     var weeklyExtra: Decimal { settings?.weeklyOverallBudget ?? 0 }
     var monthlyExtra: Decimal { settings?.monthlyOverallBudget ?? 0 }
-    var isMonthlyBudgetMode: Bool { settings?.monthlyBudgetMode ?? false }
+    var isMonthlyBudgetMode: Bool { true }
+
+    private static func normalizedCategoryName(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var monthlyCategories: [TemplateCategory] {
-        var seen: Set<String> = []
-        var result: [TemplateCategory] = []
+        var byName: [String: (category: TemplateCategory, order: Int)] = [:]
+        var nextOrder = 0
         let orderedTemplates = templates.sorted { ($0.createdAt, $0.uuid) < ($1.createdAt, $1.uuid) }
         for template in orderedTemplates {
             for category in template.sortedCategories where !category.name.isEmpty {
-                let key = category.name.trimmingCharacters(in: .whitespacesAndNewlines)
-                if seen.insert(key).inserted {
-                    result.append(category)
+                let key = Self.normalizedCategoryName(category.name)
+                guard !key.isEmpty else { continue }
+                if let existing = byName[key] {
+                    if monthlyCategoryBudget(for: category) > monthlyCategoryBudget(for: existing.category) {
+                        byName[key] = (category, existing.order)
+                    }
+                } else {
+                    byName[key] = (category, nextOrder)
+                    nextOrder += 1
                 }
             }
         }
-        return result.sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
+        return byName.values
+            .sorted { ($0.order, $0.category.sortOrder, $0.category.name) < ($1.order, $1.category.sortOrder, $1.category.name) }
+            .map(\.category)
     }
 
     func monthlyCategoryBudget(for category: TemplateCategory) -> Decimal {
@@ -174,6 +196,20 @@ struct BudgetEngine {
         days(within: interval).flatMap { entriesByDay[$0] ?? [] }
     }
 
+    func entries(in interval: DateInterval, forCategoryNamed name: String, categoryID: String? = nil) -> [SpendEntry] {
+        let normalizedTarget = Self.normalizedCategoryName(name)
+        let targetID = categoryID.flatMap { !$0.isEmpty && !$0.hasPrefix("unbudgeted:") ? $0 : nil }
+        return entries(in: interval)
+            .filter { entry in
+                guard entry.scope == .day else { return false }
+                if let targetID, entry.categoryID == targetID {
+                    return true
+                }
+                return Self.normalizedCategoryName(categoryName(for: entry)) == normalizedTarget
+            }
+            .sorted { $0.timestamp > $1.timestamp }
+    }
+
     private func days(within interval: DateInterval) -> [Date] {
         days(in: interval).filter { $0 >= interval.start }
     }
@@ -206,6 +242,12 @@ struct BudgetEngine {
         categoriesByUUID[entry.categoryID]?.name ?? entry.categoryName
     }
 
+    func categoryIconName(for entry: SpendEntry) -> String {
+        categoriesByUUID[entry.categoryID]?.iconName
+            ?? iconsByCategoryName[Self.normalizedCategoryName(entry.categoryName)]
+            ?? "tag.fill"
+    }
+
     func spent(in interval: DateInterval) -> Decimal {
         total(in: interval) { $0.all }
     }
@@ -230,17 +272,77 @@ struct BudgetEngine {
         breakdown(of: entries(on: date))
     }
 
+    func categoryBudgetComparisons(in interval: DateInterval, months: Int) -> [CategoryBudgetProgress] {
+        let multiplier = Decimal(max(1, months))
+        let categorySpends = spentByCategory(in: interval, scope: .day)
+        var spentByName: [String: CategorySpend] = [:]
+        for item in categorySpends {
+            let key = Self.normalizedCategoryName(item.name)
+            if let existing = spentByName[key] {
+                spentByName[key] = CategorySpend(
+                    name: existing.name,
+                    iconName: existing.iconName ?? item.iconName,
+                    amount: existing.amount + item.amount
+                )
+            } else {
+                spentByName[key] = item
+            }
+        }
+
+        var rows: [CategoryBudgetProgress] = []
+        var matchedKeys: Set<String> = []
+        for category in monthlyCategories {
+            let key = Self.normalizedCategoryName(category.name)
+            let budget = monthlyCategoryBudget(for: category) * multiplier
+            let spent = spentByName[key]?.amount ?? 0
+            rows.append(CategoryBudgetProgress(
+                id: category.uuid.isEmpty ? key : category.uuid,
+                name: key,
+                iconName: category.iconName,
+                spent: spent,
+                budget: budget
+            ))
+            matchedKeys.insert(key)
+        }
+
+        for item in categorySpends where item.amount > 0 {
+            let key = Self.normalizedCategoryName(item.name)
+            guard !matchedKeys.contains(key) else { continue }
+            rows.append(CategoryBudgetProgress(
+                id: "unbudgeted:" + key,
+                name: item.name,
+                iconName: item.iconName ?? "tag.fill",
+                spent: item.amount,
+                budget: 0
+            ))
+        }
+
+        let active = rows.filter { $0.budget > 0 || $0.spent > 0 }
+        return active.isEmpty ? rows : active
+    }
+
     private func breakdown(of entries: [SpendEntry]) -> [CategorySpend] {
         var totals: [String: CategorySpend] = [:]
         for entry in entries {
             let category = categoriesByUUID[entry.categoryID]
-            let name = category?.name ?? entry.categoryName
-            let key = category?.uuid ?? "name:" + name
-            let previous = totals[key]?.amount ?? 0
+            let rawName = category?.name ?? entry.categoryName
+            let trimmed = Self.normalizedCategoryName(rawName)
+            let resolvedName = trimmed.isEmpty ? rawName : trimmed
+            let key = trimmed.isEmpty ? (category?.uuid ?? entry.categoryID) : trimmed
+            let previous = totals[key]
+            let candidateIcon = category?.iconName ?? iconsByCategoryName[resolvedName]
+            let icon: String?
+            if let existing = previous?.iconName, existing != "tag.fill" {
+                icon = existing
+            } else if let candidateIcon, candidateIcon != "tag.fill" {
+                icon = candidateIcon
+            } else {
+                icon = previous?.iconName ?? candidateIcon
+            }
             totals[key] = CategorySpend(
-                name: name,
-                iconName: category?.iconName ?? iconsByCategoryName[name],
-                amount: previous + entry.amount
+                name: resolvedName,
+                iconName: icon,
+                amount: (previous?.amount ?? 0) + entry.amount
             )
         }
         return totals.values.sorted { ($0.amount, $1.name) > ($1.amount, $0.name) }
@@ -264,16 +366,7 @@ struct BudgetEngine {
     }
 
     func effectiveBudget(for date: Date) -> Decimal {
-        let target = day(date)
-        guard carryover == .nextDay else { return baseBudget(for: target) }
-        let week = weekInterval(containing: target)
-        var budgetSum: Decimal = 0
-        var spentSum: Decimal = 0
-        for d in days(in: week) where d <= target {
-            budgetSum += baseBudget(for: d)
-            if d < target { spentSum += spent(on: d) }
-        }
-        return budgetSum - spentSum
+        baseBudget(for: day(date))
     }
 
     func remaining(for date: Date) -> Decimal {
@@ -282,23 +375,27 @@ struct BudgetEngine {
 
     func weekBudget(containing date: Date, includeCarry: Bool = true) -> Decimal {
         let week = weekInterval(containing: date)
-        let base = days(in: week).reduce(Decimal(0)) { $0 + baseBudget(for: $1) } + weeklyExtra
-        guard includeCarry, carryover == .nextWeek,
-              let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: week.start) else {
-            return base
-        }
-        let previousWeek = weekInterval(containing: previous)
-        let previousBase = days(in: previousWeek).reduce(Decimal(0)) { $0 + baseBudget(for: $1) } + weeklyExtra
-        return base + (previousBase - weekSpent(in: previousWeek))
+        return days(in: week).reduce(Decimal(0)) { $0 + baseBudget(for: $1) } + weeklyExtra
     }
 
-    func monthBudget(containing date: Date) -> Decimal {
-        if isMonthlyBudgetMode {
-            return monthlyCategoriesBudgetTotal + monthlyExtra
-        }
+    func monthBaseBudget(containing date: Date) -> Decimal {
+        monthlyCategoriesBudgetTotal + monthlyExtra
+    }
+
+    func monthBudget(containing date: Date, includeCarry: Bool = true) -> Decimal {
+        let base = monthBaseBudget(containing: date)
         let month = monthInterval(containing: date)
-        let base = days(in: month).reduce(Decimal(0)) { $0 + baseBudget(for: $1) }
-        return base + monthlyExtra + weeklyExtra * Decimal(weekStarts(in: month).count)
+        guard includeCarry, carryover == .nextMonth,
+              let previous = calendar.date(byAdding: .month, value: -1, to: month.start) else {
+            return base
+        }
+        let previousMonth = monthInterval(containing: previous)
+        let prevBase = monthBaseBudget(containing: previous)
+        return base + (prevBase - spent(in: previousMonth))
+    }
+
+    func monthCarryover(for date: Date) -> Decimal {
+        monthBudget(containing: date, includeCarry: true) - monthBaseBudget(containing: date)
     }
 
     func weekStarts(in month: DateInterval) -> [Date] {
@@ -310,15 +407,7 @@ struct BudgetEngine {
     }
 
     func monthBudgetToDate(containing date: Date, asOf reference: Date) -> Decimal {
-        if isMonthlyBudgetMode {
-            return monthBudget(containing: date)
-        }
-        let month = monthInterval(containing: date)
-        let cutoff = day(reference)
-        let elapsed = days(in: month).filter { $0 <= cutoff }
-        let base = elapsed.reduce(Decimal(0)) { $0 + baseBudget(for: $1) }
-        let elapsedWeekStarts = weekStarts(in: month).filter { $0 <= cutoff }
-        return base + monthlyExtra + weeklyExtra * Decimal(elapsedWeekStarts.count)
+        monthBudget(containing: date)
     }
 
     func yearInterval(containing date: Date) -> DateInterval {
@@ -329,7 +418,15 @@ struct BudgetEngine {
     func yearBudget(containing date: Date) -> Decimal {
         let year = yearInterval(containing: date)
         return (0..<12).compactMap { calendar.date(byAdding: .month, value: $0, to: year.start) }
-            .reduce(Decimal(0)) { $0 + monthBudget(containing: $1) }
+            .reduce(Decimal(0)) { $0 + monthBaseBudget(containing: $1) }
+    }
+
+    func yearBudgetToDate(containing date: Date, asOf reference: Date) -> Decimal {
+        let year = yearInterval(containing: date)
+        let cutoff = day(reference)
+        return (0..<12).compactMap { calendar.date(byAdding: .month, value: $0, to: year.start) }
+            .filter { monthInterval(containing: $0).start <= cutoff }
+            .reduce(Decimal(0)) { $0 + monthBaseBudget(containing: $1) }
     }
 
     func weeks(inMonthContaining date: Date) -> [DateInterval] {

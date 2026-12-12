@@ -1,36 +1,308 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Carryover.LeaveAsIs.Subtitle": {
+    "AIProvider.Anthropic": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each day's budget stands on its own."
+            "value": "Anthropic"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "各日の予算はその日だけで完結します。"
+            "value": "Anthropic"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "하루 예산은 그날에만 적용됩니다."
+            "value": "Anthropic"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天的预算各自独立。"
+            "value": "Anthropic"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天的預算各自獨立。"
+            "value": "Anthropic"
+          }
+        }
+      }
+    },
+    "AIProvider.CustomAnthropic": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom (Anthropic Compatible)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタム（Anthropic互換）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 지정 (Anthropic 호환)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义（Anthropic 兼容）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂（Anthropic 相容）"
+          }
+        }
+      }
+    },
+    "AIProvider.CustomOpenAI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom (OpenAI Compatible)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタム（OpenAI互換）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 지정 (OpenAI 호환)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义（OpenAI 兼容）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂（OpenAI 相容）"
+          }
+        }
+      }
+    },
+    "AIProvider.DeepSeek": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepSeek"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepSeek"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepSeek"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepSeek"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepSeek"
+          }
+        }
+      }
+    },
+    "AIProvider.OpenAI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        }
+      }
+    },
+    "Appearance.Dark": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다크"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
+          }
+        }
+      }
+    },
+    "Appearance.Light": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淺色"
+          }
+        }
+      }
+    },
+    "Appearance.System": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムに合わせる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 설정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟隨系統"
+          }
+        }
+      }
+    },
+    "Carryover.LeaveAsIs.Subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each month's budget stands on its own."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各月の予算はその月だけで完結します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 달 예산은 그달에만 적용됩니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月的预算各自独立。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月的預算各自獨立。"
           }
         }
       }
@@ -69,138 +341,172 @@
         }
       }
     },
-    "Carryover.NextDay.Subtitle": {
+    "Carryover.NextMonth.Subtitle": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unused budget increases tomorrow; overspend reduces it. Resets each week."
+            "value": "Last month's leftover or overspend adjusts this month's budget."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "使わなかった予算は翌日に加算され、超過分は差し引かれます。毎週リセットされます。"
+            "value": "先月の残額または超過分が今月の予算に反映されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "남은 예산은 다음 날에 더해지고 초과분은 차감됩니다. 매주 초기화됩니다."
+            "value": "지난달의 잔액이나 초과분이 이번 달 예산에 반영됩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未用完的预算会增加次日额度，超支则减少。每周重置。"
+            "value": "上个月的结余或超支会调整本月的预算。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "未用完的預算會增加隔天額度，超支則減少。每週重置。"
+            "value": "上個月的結餘或超支會調整本月的預算。"
           }
         }
       }
     },
-    "Carryover.NextDay.Title": {
+    "Carryover.NextMonth.Title": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carry to Next Day"
+            "value": "Carry to Next Month"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "翌日に繰り越す"
+            "value": "翌月に繰り越す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 날로 이월"
+            "value": "다음 달로 이월"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "结转到次日"
+            "value": "结转到下个月"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "結轉至隔天"
+            "value": "結轉至下個月"
           }
         }
       }
     },
-    "Carryover.NextWeek.Subtitle": {
+    "CategoryCell.Accessibility.Over": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last week's leftover or overspend adjusts this week's budget."
+            "value": "%1$@, %2$@ spent of %3$@, %4$@ over"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先週の残額または超過分が今週の予算に反映されます。"
+            "value": "%1$@、予算%3$@のうち%2$@支出、%4$@超過"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지난주의 잔액이나 초과분이 이번 주 예산에 반영됩니다."
+            "value": "%1$@, 예산 %3$@ 중 %2$@ 지출, %4$@ 초과"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上周的结余或超支会调整本周预算。"
+            "value": "%1$@，已支出 %2$@，预算 %3$@，超支 %4$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "上週的結餘或超支會調整本週預算。"
+            "value": "%1$@，已支出 %2$@，預算 %3$@，超支 %4$@"
           }
         }
       }
     },
-    "Carryover.NextWeek.Title": {
+    "CategoryCell.Accessibility.Remaining": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carry to Next Week"
+            "value": "%1$@, %2$@ spent of %3$@, %4$@ left"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "翌週に繰り越す"
+            "value": "%1$@、予算%3$@のうち%2$@支出、残り%4$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 주로 이월"
+            "value": "%1$@, 예산 %3$@ 중 %2$@ 지출, %4$@ 남음"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "结转到下周"
+            "value": "%1$@，已支出 %2$@，预算 %3$@，剩余 %4$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "結轉至下週"
+            "value": "%1$@，已支出 %2$@，預算 %3$@，剩餘 %4$@"
+          }
+        }
+      }
+    },
+    "CategoryCell.Accessibility.Spent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ spent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@支出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ 지출"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，已支出 %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，已支出 %2$@"
           }
         }
       }
@@ -375,6 +681,40 @@
         }
       }
     },
+    "Language.System": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Default"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムデフォルト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 기본값"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟隨系統"
+          }
+        }
+      }
+    },
     "Seed.Category.Beverages": {
       "localizations": {
         "en": {
@@ -439,6 +779,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "早餐"
+          }
+        }
+      }
+    },
+    "Seed.Category.Dining": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Food & Dining"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "食費"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "식비"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "餐饮美食"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "餐飲美食"
           }
         }
       }
@@ -511,6 +885,142 @@
         }
       }
     },
+    "Seed.Category.Essentials": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Essentials"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日用品"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생활용품"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日常用品"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日常用品"
+          }
+        }
+      }
+    },
+    "Seed.Category.FitnessLearning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitness & Learning"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運動・学習"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "운동·학습"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运动学习"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運動學習"
+          }
+        }
+      }
+    },
+    "Seed.Category.Health": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "医療・健康"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "의료·건강"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "医疗健康"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "醫療健康"
+          }
+        }
+      }
+    },
+    "Seed.Category.Housing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Housing"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "住居費"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주거"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "住房相关"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "住房相關"
+          }
+        }
+      }
+    },
     "Seed.Category.Lunch": {
       "localizations": {
         "en": {
@@ -541,6 +1051,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "午餐"
+          }
+        }
+      }
+    },
+    "Seed.Category.Other": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기타"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他"
+          }
+        }
+      }
+    },
+    "Seed.Category.Social": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Social & Gifts"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交際費"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모임·선물"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关系社交"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關係社交"
+          }
+        }
+      }
+    },
+    "Seed.Category.Transport": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transport"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交通費"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "교통"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交通出行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交通出行"
           }
         }
       }
@@ -643,6 +1255,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "上班日"
+          }
+        }
+      }
+    },
+    "Widget.Category.Accessibility": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log %1$@, %2$@ spent of %3$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@を記録、予算%3$@のうち%2$@支出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 기록, 예산 %3$@ 중 %2$@ 지출"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录 %1$@，已支出 %2$@，预算 %3$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄 %1$@，已支出 %2$@，預算 %3$@"
+          }
+        }
+      }
+    },
+    "Widget.Category.Accessibility.NoBudget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log %1$@, %2$@ spent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@を記録、%2$@支出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 기록, %2$@ 지출"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录 %1$@，已支出 %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄 %1$@，已支出 %2$@"
           }
         }
       }

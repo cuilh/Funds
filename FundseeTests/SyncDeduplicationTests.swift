@@ -64,7 +64,7 @@ struct SyncDeduplicationTests {
         #expect(templates.count == 3)
         let survivor = try office(templates)
         #expect(survivor === (try office(first.templates)))
-        #expect(survivor.sortedCategories.count == 5)
+        #expect(survivor.sortedCategories.count == DefaultData.categoryNames.count)
         #expect(survivor.sortedCategories[1].amount == 12)
         #expect(survivor.overrides?.count == 1)
 
@@ -89,20 +89,20 @@ struct SyncDeduplicationTests {
         let second = seedDevice(at: Date(timeIntervalSince1970: 2_000))
         try office(first.templates).sortedCategories[0].amount = 10
         try office(second.templates).sortedCategories[0].amount = 12
-        first.settings.carryover = .nextDay
-        second.settings.carryover = .nextWeek
+        first.settings.carryover = .nextMonth
+        second.settings.carryover = .leaveAsIs
         try context.save()
 
         SyncDeduplication.mergeDuplicates(context: context)
 
         #expect(try office(templates()).sortedCategories[0].amount == 10)
-        #expect(try settings().primary?.carryover == .nextDay)
+        #expect(try settings().primary?.carryover == .nextMonth)
     }
 
     @Test func categoriesAddedOnTheOtherDeviceAreKept() throws {
         let first = seedDevice(at: Date(timeIntervalSince1970: 1_000))
         let second = seedDevice(at: Date(timeIntervalSince1970: 2_000))
-        let extra = TemplateCategory(name: "Snacks", amount: 3, sortOrder: 5)
+        let extra = TemplateCategory(name: "Snacks", amount: 3, sortOrder: DefaultData.categoryNames.count)
         extra.template = try office(second.templates)
         context.insert(extra)
         try context.save()
